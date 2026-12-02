@@ -2,7 +2,7 @@ import './style.css'
 import heroImg from './assets/hero.png'
 import typescriptLogo from './assets/typescript.svg'
 import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+
 
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 <section id="center">
@@ -57,7 +57,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 <section id="spacer"></section>
 `
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+
 
 const nombreProyecto: string = "Valo-Tracker";
 const nombreJugador = "NOKA";
@@ -87,3 +87,18 @@ function calcularKD(kills: number, muertes: number): number {
   return kills / muertes;
 }
 console.log(calcularKD(20, 5));
+
+const elementoJugador = document.querySelector<HTMLElement>('#jugador');
+const elementoPartidas = document.querySelector<HTMLElement>('#partidas');
+const botonCalcular = document.querySelector<HTMLButtonElement>('#btn-calcular');
+const elementoResultado = document.querySelector<HTMLElement>('#resultado');
+
+if (elementoJugador && elementoPartidas && botonCalcular && elementoResultado) {
+  elementoJugador.textContent = nombreJugador;
+  elementoPartidas.textContent = cantidadPartidas.toString();
+
+  botonCalcular.addEventListener('click', () => {
+    const kd = calcularKD(promedioKills, promedioMuertes);
+    elementoResultado.textContent = `El K/D promedio es: ${kd.toFixed(2)}`;
+  });
+}
