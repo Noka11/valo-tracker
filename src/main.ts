@@ -58,3 +58,28 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 `
 
 setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+
+const nombreProyecto: string = "Valo-Tracker";
+const nombreJugador = "NOKA";
+
+const kills: number[] = [20, 15, 30, 25, 10];
+const muertes: number[] = [5, 10, 8, 12, 6];
+
+let cantidadPartidas: number = kills.length;
+
+console.log(nombreProyecto, nombreJugador, cantidadPartidas, kills, muertes);
+
+function calcularPromedio(valores: number[]): number {
+  let total = 0;
+  for (const valor of valores) {
+    total += valor;
+  }
+  return total / valores.length;
+}
+
+const promedioKills = calcularPromedio(kills);
+const promedioMuertes = calcularPromedio(muertes);
+
+console.log (promedioKills, promedioMuertes);
+
+  
