@@ -82,4 +82,8 @@ const promedioMuertes = calcularPromedio(muertes);
 
 console.log (promedioKills, promedioMuertes);
 
-  
+function calcularKD(kills: number, muertes: number): number {
+  if (muertes === 0) return kills;
+  return kills / muertes;
+}
+console.log(calcularKD(20, 5));
