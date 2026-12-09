@@ -1,6 +1,6 @@
 # ValoTracker
 
-Mini tracker de rendimiento para **Valorant**, desarrollado con **Vite + TypeScript** (modo estricto). Calcula el K/D promedio de un jugador a partir de los datos de sus últimas partidas y lo muestra en pantalla.
+Mini tracker de rendimiento para **Valorant**, desarrollado con **Vite + TypeScript** (modo estricto). Calcula el K/D promedio de un jugador a partir de una colección de partidas tipadas y lo muestra en pantalla.
 
 Este proyecto es la base de mi Proyecto Final: un tracker de Valorant junto con un portal de guías de agentes y mapas.
 
@@ -9,9 +9,9 @@ Este proyecto es la base de mi Proyecto Final: un tracker de Valorant junto con 
 ## Qué hace
 
 - Muestra el nombre del jugador y la cantidad de partidas analizadas.
-- Al presionar **Calcular K/D**, calcula el promedio de kills y de muertes y muestra el K/D resultante.
+- Al presionar **Calcular K/D**, calcula el promedio de kills y de muertes de las partidas y muestra el K/D resultante.
 
-Los datos de las partidas son de ejemplo (arrays de kills y muertes definidos en `src/main.ts`).
+Los datos son de ejemplo y están definidos en `src/data/datos.ts`.
 
 ## Tecnologías
 
@@ -42,39 +42,92 @@ Requiere tener instalado [Node.js](https://nodejs.org/) (versión LTS reciente) 
    ```bash
    npm run build
    ```
-   El resultado queda en la carpeta `dist/`. Para verlo localmente:
-   ```bash
-   npm run preview
-   ```
+   El resultado queda en la carpeta `dist/`. Para verlo localmente: `npm run preview`.
+
+## Modelos de datos
+
+Los modelos están en `src/models/`, un archivo por entidad, y se importan con `import type`.
+
+### Entidades
+
+| Entidad | Archivo | Qué representa | Propiedades |
+|---|---|---|---|
+| `Agente` | `agente.ts` | Un agente jugable de Valorant | `id` (solo lectura), `nombre`, `rol`, `dificultad` (opcional) |
+| `Mapa` | `mapa.ts` | Un mapa del juego | `id` (solo lectura), `nombre`, `cantidadSitios` |
+| `Partida` | `partida.ts` | Una partida jugada | `id` (solo lectura), `agente`, `mapa`, `kills`, `muertes`, `resultado` |
+
+### Relaciones
+
+`Partida` se relaciona con las otras dos entidades por **composición**: cada partida contiene un objeto `Agente` (el agente que se jugó) y un objeto `Mapa` (donde se jugó). Así, `partida.agente.nombre` o `partida.mapa.cantidadSitios` se consultan directamente.
+
+```
+Partida ──contiene──> Agente
+        ──contiene──> Mapa
+```
+
+### Valores restringidos (uniones de literales)
+
+- `RolAgente`: `"duelista" | "iniciador" | "controlador" | "centinela"`
+- `ResultadoPartida`: `"victoria" | "derrota" | "empate"`
+
+De esta forma, las propiedades `rol` y `resultado` no admiten cualquier texto, solo los valores válidos.
+
+### Propiedades de solo lectura y opcionales
+
+- `id` es `readonly` en las tres entidades: se asigna al crear el objeto y no se puede reasignar.
+- `dificultad` en `Agente` es opcional (`dificultad?`).
+
+### DTO y mapper
+
+`PartidaDTO` (`partida.dto.ts`) representa los datos de una partida tal como podrían llegar desde afuera (un formulario o una API):
+
+| `PartidaDTO` | `Partida` |
+|---|---|
+| `agente: string` (nombre) | `agente: Agente` (objeto) |
+| `mapa: string` (nombre) | `mapa: Mapa` (objeto) |
+| `deaths: number` | `muertes: number` |
+| `win: boolean` | `resultado: ResultadoPartida` |
+| (sin `id`) | `id: number` |
+
+La función `mapearPartidaDTO` (`src/utils/mappers.ts`) transforma un DTO en una `Partida`: busca el agente y el mapa por nombre, convierte `deaths` en `muertes`, `win` en `"victoria"` o `"derrota"` y asigna el `id`. Si el agente o el mapa no existen, devuelve `undefined`.
+
+### Colecciones y funciones tipadas
+
+- Colecciones en `src/data/datos.ts`: `agentes: Agente[]`, `mapas: Mapa[]` y `partidas: Partida[]`.
+- `filtrarPartidasPorAgente(partidas, nombreAgente): Partida[]` usa `filter()`.
+- `buscarAgentePorNombre(agentes, nombre): Agente | undefined` usa `find()`.
+- `calcularPromedio(valores): number` y `calcularKD(kills, muertes): number` calculan las estadísticas que se muestran.
+- Las listas de kills y muertes se obtienen de `partidas` con `map()`.
 
 ## Estructura
 
 ```
-├── public/            archivos estáticos
+├── public/
 ├── src/
-│   ├── main.ts        lógica en TypeScript
-│   └── style.css      estilos
-├── index.html         estructura de la página
-├── package.json       scripts y dependencias
-├── package-lock.json  versiones exactas de las dependencias
-├── tsconfig.json      configuración de TypeScript (strict activado)
-└── .gitignore         excluye node_modules/ y dist/
+│   ├── models/
+│   │   ├── agente.ts
+│   │   ├── mapa.ts
+│   │   ├── partida.ts
+│   │   └── partida.dto.ts
+│   ├── data/
+│   │   └── datos.ts
+│   ├── utils/
+│   │   ├── partidas.ts
+│   │   └── mappers.ts
+│   ├── main.ts
+│   └── style.css
+├── index.html
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── .gitignore
 ```
-
-## Código TypeScript
-
-- **Variables tipadas** con anotación explícita (`: string`, `: number`) y con inferencia.
-- **Arrays tipados** (`number[]`) para las kills y las muertes de cada partida.
-- **Funciones con parámetros y retorno tipados:**
-  - `calcularPromedio(valores: number[]): number`
-  - `calcularKD(kills: number, muertes: number): number`
-- **Interacción:** un evento `click` que actualiza el contenido de la interfaz.
 
 ## Próximos pasos
 
-- Modelar los datos con interfaces y tipos.
-- Cargar partidas desde formularios.
-- Incorporar agentes y mapas.
+- Cargar partidas desde formularios, usando el DTO y el mapper.
+- Mostrar el listado de agentes y mapas en la interfaz.
+- Filtros y estadísticas por agente y por mapa.
 
 ## Autor
 
