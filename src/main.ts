@@ -1,10 +1,11 @@
 import './style.css'
+import { partidas } from "./data/datos";
 
 const nombreProyecto: string = "Valo-Tracker";
 const nombreJugador = "NOKA";
 
-const kills: number[] = [20, 15, 30, 25, 10];
-const muertes: number[] = [5, 10, 8, 12, 6];
+const kills: number[] = partidas.map((partida) => partida.kills);
+const muertes: number[] = partidas.map((partida) => partida.muertes);
 
 let cantidadPartidas: number = kills.length;
 
